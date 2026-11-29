@@ -4,6 +4,7 @@ An asynchronous Python client for the public API of [FamilyOS](https://github.co
 self-hosted family organizer. It reads and changes the calendar, shopping lists, tasks, chores and the family board
 with an app key. It is the library the Home Assistant integration uses.
 
+- Works with FamilyOS 0.4.1 or newer (public API v1).
 - Python 3.12+, `asyncio` only.
 - `aiohttp` for HTTP (you pass in your session) and `mashumaro` for the typed models. Nothing else.
 - Fully typed (`py.typed`, `mypy --strict`).
@@ -76,8 +77,7 @@ The client never closes a session you give it. Without `session=` it makes one a
 
 ### Polling cheaply: ETag
 
-Lists and single reads send `If-None-Match` for you. An unchanged answer is `304` and you get the cached page back
-with `page.not_modified == True`, which costs the server almost nothing:
+Reads send `If-None-Match` for you. An unchanged answer returns the cached page with `page.not_modified == True`:
 
 ```python
 page = await famos.list_tasks()
@@ -106,14 +106,11 @@ version = (await famos.get_task("task_...")).version
 await famos.patch_task("task_...", notes="Bring cash", if_match=version)  # 412 if it moved on
 ```
 
-- `if_match=` takes the `version` you read (or an `ETag` text). A stale one raises `PreconditionFailed` with
-  `current_version`. `replace_*` requires it.
-- Every write sends an `Idempotency-Key` (generated per call; pass `idempotency_key=` to choose, so a retry after a
-  network error does not happen twice).
-- `patch_*` changes only the arguments you pass. `None` clears a field that may be empty.
+- `if_match=` takes the `version` you read (or an `ETag`). A stale one raises `PreconditionFailed`; `replace_*` requires it.
+- Every write sends an `Idempotency-Key`; pass `idempotency_key=` to choose one, so a retry does not happen twice.
+- `patch_*` changes only the arguments you pass; `None` clears a field.
 
-Notes on the board can be changed and removed the same way (only their author, or someone who manages the board,
-may): `await famos.patch_note("board_note_...", text="Back at seven", ends_on=None)` and
+Board notes work the same way (only their author, or someone who manages the board, may change them): `await famos.patch_note("board_note_...", text="Back at seven", ends_on=None)` and
 `await famos.delete_note("board_note_...")`.
 
 ### Acting for a member
@@ -153,7 +150,7 @@ would be `/api/public/v2` and a new major version of this library.
 uv sync
 uv run ruff check . && uv run ruff format --check .
 uv run mypy
-uv run pytest                                  # unit and contract tests, 100% branch coverage
+uv run pytest                                  # unit and contract tests
 FAMOS_URL=http://localhost:3000 FAMOS_TOKEN=famos_... uv run pytest -m integration --no-cov
 ```
 
