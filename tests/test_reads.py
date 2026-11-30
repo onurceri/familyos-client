@@ -33,6 +33,7 @@ async def test_discover(client: FamilyOS, mocked: aioresponses) -> None:
     route(mocked, "GET", "/", payload=discovery())
     found = await client.discover()
     assert found.family_os == "0.3.0"
+    assert found.instance_id == "instance_01"
     assert found.caller.app.name == "Hall"
     assert found.caller.member_id is None
     assert [(m.member_id, m.name) for m in found.acts_for] == [("member_1", "Leo")]
@@ -53,6 +54,14 @@ async def test_discover_from_a_server_before_acts_for(client: FamilyOS, mocked: 
     route(mocked, "GET", "/", payload=payload)
     found = await client.discover()
     assert found.acts_for == []
+
+
+async def test_discover_from_a_server_before_instance_id(client: FamilyOS, mocked: aioresponses) -> None:
+    payload = discovery()
+    del payload["instanceId"]
+    route(mocked, "GET", "/", payload=payload)
+    found = await client.discover()
+    assert found.instance_id is None
 
 
 async def test_get_draft(client: FamilyOS, mocked: aioresponses) -> None:

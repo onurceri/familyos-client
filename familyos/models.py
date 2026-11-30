@@ -236,7 +236,11 @@ class ExtensionInfo(Model):
 
 @dataclass(frozen=True)
 class Discovery(Model):
-    """The answer to the first call: what this server is and what this key may do."""
+    """The answer to the first call: what this server is and what this key may do.
+
+    `instance_id` identifies the FamilyOS installation: use it as a stable id, never the URL. It is ``None`` on
+    servers before FamilyOS 0.16.
+    """
 
     api: str
     family_os: str
@@ -247,6 +251,8 @@ class Discovery(Model):
     operations: list[Operation]
     # Added in FamilyOS 0.4: absent from older servers, so it defaults to nobody.
     acts_for: list[ActsFor] = field(default_factory=list)
+    # Added in FamilyOS 0.16: absent from older servers.
+    instance_id: str | None = None
 
     def can(self, operation: str) -> bool:
         """Whether this key may call the operation (by its `operationId`, e.g. ``calendar.createEvent``)."""
