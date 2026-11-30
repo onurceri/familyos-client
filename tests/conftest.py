@@ -189,6 +189,7 @@ def discovery() -> dict[str, Any]:
     return {
         "api": "v1",
         "familyOS": "0.3.0",
+        "instanceId": "instance_01",
         "timeZone": TZ,
         "language": "en",
         "caller": {"app": {"id": "app_1", "name": "Hall", "mode": "apply"}, "memberId": None},

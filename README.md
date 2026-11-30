@@ -36,6 +36,8 @@ async def main() -> None:
 
         info = await famos.discover()
         # info.acts_for lists the people this key may act for (member_id, name)
+        # info.instance_id identifies the FamilyOS installation: use it as a stable id, never the URL
+        # (None on servers before 0.16)
         print(info.family_os, info.time_zone, info.caller.app.name)
 
         today = dt.date.today()
